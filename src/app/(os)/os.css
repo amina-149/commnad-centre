@@ -1,0 +1,27 @@
+.os{--ink:#0f172a;--mute:#475569;--line:#e2e8f0;--bg:#f8fafc;--acc:#0f766e;--warn:#b45309;--bad:#b91c1c;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+.os nav{display:flex;flex-wrap:wrap;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:20px}
+.os nav a{color:var(--acc);text-decoration:none;font-weight:600}
+.os nav a:hover{text-decoration:underline}
+.os h1{margin:.2em 0 .4em;font-size:1.6rem}.os h2{font-size:1.15rem;margin:1.4em 0 .4em}
+.os table{border-collapse:collapse;width:100%;font-size:14px}
+.os th,.os td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.os th{color:var(--mute);font-weight:600}
+.os .wrap{overflow-x:auto}
+.os .pill{display:inline-block;padding:1px 8px;border-radius:999px;background:#e2e8f0;font-size:12px}
+.os .pill.critical{background:#fee2e2;color:var(--bad)}.os .pill.high{background:#fef3c7;color:var(--warn)}
+.os .pill.unv{background:#fff7ed;color:var(--warn)}
+.os .banner{padding:8px 12px;border-radius:6px;margin:0 0 14px;background:#fef3c7;color:#78350f}
+.os .err{background:#fee2e2;color:#7f1d1d}
+.os .empty{padding:24px;border:1px dashed var(--line);border-radius:8px;color:var(--mute);text-align:center}
+.os form.grid{display:grid;gap:10px;max-width:640px}
+.os label{display:grid;gap:3px;font-weight:600;font-size:13px}
+.os input,.os select,.os textarea{font:inherit;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff}
+.os button{font:inherit;padding:7px 14px;border-radius:6px;border:0;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.os button.ghost{background:#e2e8f0;color:var(--ink)}
+.os .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.os .card{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff;margin:8px 0}
+.os .skel{height:18px;margin:10px 0;border-radius:4px;background:linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.os .skel{animation:none}}
+.os .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.os .big{font-size:1.8rem;font-weight:700}
