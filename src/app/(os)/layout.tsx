@@ -5,8 +5,9 @@ import { getStore } from "@/lib/store";
 export const dynamic = "force-dynamic";
 
 const NAV = [
+  ["/command", "Command Center"],
   ["/register", "Work Register"], ["/top3", "Weekly Top 3"], ["/deadlines", "Deadlines"],
-  ["/ideas", "Ideas Inbox"], ["/review", "Sunday Review"], ["/portfolio", "Portfolio"], ["/opportunities", "Pipeline"], ["/content", "Content"],
+  ["/ideas", "Ideas Inbox"], ["/review", "Sunday Review"], ["/portfolio", "Portfolio"], ["/opportunities", "Pipeline"], ["/content", "Content"], ["/nicat", "NICAT"],
 ] as const;
 
 export default function OsLayout({ children }: { children: React.ReactNode }) {

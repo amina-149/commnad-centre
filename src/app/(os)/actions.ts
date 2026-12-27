@@ -5,6 +5,7 @@ import { getStore } from "@/lib/store";
 import { audit } from "@/lib/workload/data";
 import { dateToDeadlineIso, NEXT_ACTION_PLACEHOLDER, validateItemInput, type ItemInput } from "@/lib/workload/items";
 import { draftBlockers, validateOpportunity } from "@/lib/growth/rules";
+import { validateNicat } from "@/lib/nicat/rules";
 import { weekStart } from "@/lib/workload/review";
 import { validatePortfolio, type PortfolioInput } from "@/lib/portfolio/rules";
 
@@ -124,7 +125,7 @@ export async function savePortfolioItem(f: FormData) {
   const before = id ? await store.get("portfolio_items", id) : null;
   const wasPublished = before?.visibility === "published";
   const row = {
-    ...input, evidence_url: input.evidence_url || null, evidence_note: input.evidence_note || null,
+    ...input, internal_note: s(f, "internal_note").slice(0, 1000) || null, evidence_url: input.evidence_url || null, evidence_note: input.evidence_note || null,
     published_at: input.visibility === "published" ? (wasPublished ? before!.published_at : new Date().toISOString()) : null,
   };
   const saved = id ? await store.update("portfolio_items", id, row) : await store.insert("portfolio_items", row);
@@ -181,4 +182,23 @@ export async function saveDraft(f: FormData) {
   await audit("content_draft", saved.id, id ? "update" : "create", before, saved);
   revalidatePath("/content");
   back("/content");
+}
+
+// ---- NICAT monthly updates -------------------------------------------------
+export async function saveNicat(f: FormData) {
+  const id = s(f, "id");
+  const input = {
+    period: s(f, "period"), progress: s(f, "progress").slice(0, 5000), metrics: s(f, "metrics").slice(0, 2000),
+    blockers: s(f, "blockers").slice(0, 2000), next_steps: s(f, "next_steps").slice(0, 2000),
+    state: s(f, "state"), submitted_note: s(f, "submitted_note").slice(0, 500),
+  };
+  const errors = validateNicat(input);
+  if (errors.length) back(`/nicat/${id}`, errors.join(" "));
+  const store = getStore();
+  const before = await store.get("nicat_updates", id);
+  if (!before) back("/nicat", "Update not found.");
+  const after = await store.update("nicat_updates", id, Object.fromEntries(Object.entries(input).map(([k, v]) => [k, v || null])));
+  await audit("nicat_update", id, "update", before, after);
+  revalidatePath("/nicat"); revalidatePath("/command");
+  back("/nicat");
 }

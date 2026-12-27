@@ -16,6 +16,7 @@ export function PortfolioForm({ item }: { item?: Row }) {
       <label>Summary (only what the proof supports)<textarea name="summary" rows={3} defaultValue={v("summary")} maxLength={2000} /></label>
       <label>Proof link (https)<input name="evidence_url" defaultValue={v("evidence_url")} placeholder="https://" /></label>
       <label>Proof note (where the document is kept)<textarea name="evidence_note" rows={2} defaultValue={v("evidence_note")} maxLength={1000} /></label>
+      <label>Internal note (never public)<textarea name="internal_note" rows={2} defaultValue={v("internal_note")} maxLength={1000} /></label>
       <label>Trigger words, comma separated (copy that mentions them is blocked until verified)<input name="keywords" defaultValue={v("keywords")} maxLength={300} /></label>
       <button type="submit">Save</button>
     </form>

@@ -109,6 +109,8 @@ describe("portfolio publish gate", () => {
     const seed = portfolioSeed();
     expect(seed).toHaveLength(6);
     expect(seed.every((r) => r.verification === "user_stated" && r.visibility === "draft")).toBe(true);
+    // a stated claim must not arrive pre-loaded with "proof"
+    expect(seed.every((r) => !r.evidence_url && !r.evidence_note)).toBe(true);
   });
   it("flags copy that mentions unverified claims", () => {
     const seed = portfolioSeed();
@@ -135,5 +137,17 @@ describe("growth rules", () => {
     expect(draftBlockers({ ...d, body: "Enterprise AI agents", state: "posted" }, pf)[0]).toMatch(/link/);
     const verified = pf.map((r) => ({ ...r, verification: "verified" }));
     expect(draftBlockers({ ...d, state: "approved" }, verified)).toEqual([]);
+  });
+});
+
+import { nicatSeed, validateNicat } from "../src/lib/nicat/rules";
+describe("nicat", () => {
+  it("seeds four blank updates and requires a send record to submit", () => {
+    const s = nicatSeed();
+    expect(s).toHaveLength(4);
+    expect(s.every((r) => r.period === null && r.progress === null)).toBe(true);
+    const base = { period: "", progress: "", metrics: "", blockers: "", next_steps: "", state: "drafting", submitted_note: "" };
+    expect(validateNicat(base)).toEqual([]);
+    expect(validateNicat({ ...base, state: "submitted" })).toHaveLength(3);
   });
 });

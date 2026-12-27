@@ -16,7 +16,7 @@ const STATED: [string, string, string, string][] = [
 export function portfolioSeed(): Row[] {
   return STATED.map(([kind, title, keywords, note], n) => ({
     id: `PF-${String(n + 1).padStart(3, "0")}`, kind, title, summary: "", keywords,
-    evidence_url: null, evidence_note: note, verification: "user_stated", visibility: "draft", published_at: null,
+    evidence_url: null, evidence_note: null, internal_note: note, verification: "user_stated", visibility: "draft", published_at: null,
     created_at: "2026-12-27T00:00:00.000Z", updated_at: "2026-12-27T00:00:00.000Z",
   }));
 }

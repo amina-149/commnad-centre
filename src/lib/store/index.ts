@@ -4,6 +4,7 @@ import { createMemoryStore } from "./memory";
 import { createSupabaseStore } from "./supabase";
 import type { Row, Store } from "./types";
 import { parseSeed } from "../seed";
+import { nicatSeed } from "../nicat/rules";
 import { portfolioSeed } from "../portfolio/seed";
 import { dateToDeadlineIso, NEXT_ACTION_PLACEHOLDER } from "../workload/items";
 
@@ -45,7 +46,7 @@ export function getStore(): Store {
     store = createSupabaseStore(url, key);
   } else {
     const csv = readFileSync(join(process.cwd(), "data/seed/work_register_2026-12-26.csv"), "utf8");
-    store = createMemoryStore({ ...seedRows(csv), portfolio_items: portfolioSeed() });
+    store = createMemoryStore({ ...seedRows(csv), portfolio_items: portfolioSeed(), nicat_updates: nicatSeed() });
   }
   globalThis.__aminaStore = store;
   return store;

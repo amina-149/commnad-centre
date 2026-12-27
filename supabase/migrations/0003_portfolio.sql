@@ -7,6 +7,7 @@ create table if not exists portfolio_items (
   keywords text,
   evidence_url text check (evidence_url is null or evidence_url ~* '^https://'),
   evidence_note text,
+  internal_note text, -- never public; e.g. where the claim came from
   verification text not null default 'user_stated' check (verification in ('user_stated','verified','rejected')),
   visibility text not null default 'draft' check (visibility in ('draft','published')),
   published_at timestamptz,

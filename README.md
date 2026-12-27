@@ -19,6 +19,12 @@ Foundation only. Nothing here is deployed. Build order is in `docs/ROADMAP.md`.
 - `supabase/migrations/` database schema (Postgres + RLS)
 - `data/seed/` initial work register migrated from the founder's two-week overview (statuses unverified)
 
+## Screens (all behind the password gate)
+`/command` Founder Command Center · `/register` Master Work Register · `/top3` Weekly Top 3 · `/deadlines` Deadline Tracker · `/ideas` Ideas Inbox · `/review` Sunday Review · `/portfolio` Portfolio CMS (verified-only publish) · `/opportunities` pipeline · `/content` content calendar (blocks unverified claims) · `/nicat` monthly updates.
+
+## Data
+Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (server-side only, never `NEXT_PUBLIC_`). Apply `supabase/migrations/0001`-`0005` in order, then run `node scripts/seed-supabase.mjs` (dry run) and `--apply` once. Without these variables the app runs in a bannered demo mode that keeps data in memory only.
+
 ## Deploying (Vercel)
 1. Import this repo in Vercel (Framework: Next.js, defaults).
 2. Set the environment variable `APP_PASSWORD` (any strong password). Without it the app refuses all requests.
