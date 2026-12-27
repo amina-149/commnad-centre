@@ -25,7 +25,12 @@ export function parseSeed(csv: string): WorkItem[] {
   });
 }
 
+let cached: WorkItem[] | undefined;
+
+/** The CSV never changes at runtime, so parse it once per server instance instead of on every request. */
 export function loadSeed(): WorkItem[] {
+  if (cached) return cached;
   const file = join(process.cwd(), "data/seed/work_register_2026-12-26.csv");
-  return parseSeed(readFileSync(file, "utf8"));
+  cached = parseSeed(readFileSync(file, "utf8"));
+  return cached;
 }

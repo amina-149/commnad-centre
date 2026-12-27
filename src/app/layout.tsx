@@ -1,8 +1,12 @@
-export const metadata = { title: "AMINA OS" };
+import "./globals.css";
+
+export const metadata = { title: "AMINA OS", robots: { index: false, follow: false } };
+export const viewport = { width: "device-width", initialScale: 1 };
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body style={{ fontFamily: "system-ui, sans-serif", margin: 0, padding: 24, maxWidth: 960 }}>{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

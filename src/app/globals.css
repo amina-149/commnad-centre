@@ -1,0 +1,9 @@
+:root { color-scheme: light; }
+body { font-family: system-ui, sans-serif; margin: 0; padding: clamp(12px, 4vw, 24px); max-width: 960px; line-height: 1.5; overflow-wrap: anywhere; }
+main { animation: fade-in 0.2s ease-out; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { main, .skeleton { animation: none; } }
+.empty { padding: 16px; border: 1px dashed #999; border-radius: 8px; color: #555; }
+.skeleton { display: block; border-radius: 6px; background: linear-gradient(90deg, #eee 25%, #f6f6f6 50%, #eee 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+ul { padding-left: 1.2em; }
