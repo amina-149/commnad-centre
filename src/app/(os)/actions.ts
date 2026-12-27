@@ -5,6 +5,8 @@ import { getStore } from "@/lib/store";
 import { audit } from "@/lib/workload/data";
 import { dateToDeadlineIso, NEXT_ACTION_PLACEHOLDER, validateItemInput, type ItemInput } from "@/lib/workload/items";
 import { weekStart } from "@/lib/workload/review";
+import { validatePortfolio, type PortfolioInput } from "@/lib/portfolio/rules";
+
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const back = (path: string, error?: string) =>
@@ -103,4 +105,40 @@ export async function saveReview(f: FormData) {
   await audit("sunday_review", row.id, existing ? "update" : "create", existing ?? null, row);
   revalidatePath("/review");
   back("/review");
+}
+
+// ---- Portfolio CMS -------------------------------------------------------
+
+export async function savePortfolioItem(f: FormData) {
+  const id = s(f, "id");
+  const input: PortfolioInput = {
+    kind: s(f, "kind"), title: s(f, "title"), summary: s(f, "summary").slice(0, 2000),
+    evidence_url: s(f, "evidence_url"), evidence_note: s(f, "evidence_note").slice(0, 1000),
+    keywords: s(f, "keywords").slice(0, 300), verification: s(f, "verification"), visibility: s(f, "visibility"),
+  };
+  const path = id ? `/portfolio/${id}` : "/portfolio/new";
+  const errors = validatePortfolio(input);
+  if (errors.length) back(path, errors.join(" "));
+  const store = getStore();
+  const before = id ? await store.get("portfolio_items", id) : null;
+  const wasPublished = before?.visibility === "published";
+  const row = {
+    ...input, evidence_url: input.evidence_url || null, evidence_note: input.evidence_note || null,
+    published_at: input.visibility === "published" ? (wasPublished ? before!.published_at : new Date().toISOString()) : null,
+  };
+  const saved = id ? await store.update("portfolio_items", id, row) : await store.insert("portfolio_items", row);
+  await audit("portfolio_item", saved.id, id ? "update" : "create", before, saved);
+  revalidatePath("/portfolio");
+  back("/portfolio");
+}
+
+/** Pulls a published item back to draft (e.g. if proof turns out to be wrong). Always allowed. */
+export async function unpublishPortfolioItem(f: FormData) {
+  const id = s(f, "id");
+  const store = getStore();
+  const before = await store.get("portfolio_items", id);
+  const after = await store.update("portfolio_items", id, { visibility: "draft", published_at: null });
+  await audit("portfolio_item", id, "unpublish", before, after);
+  revalidatePath("/portfolio");
+  back("/portfolio");
 }

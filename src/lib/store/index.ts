@@ -4,6 +4,7 @@ import { createMemoryStore } from "./memory";
 import { createSupabaseStore } from "./supabase";
 import type { Row, Store } from "./types";
 import { parseSeed } from "../seed";
+import { portfolioSeed } from "../portfolio/seed";
 import { dateToDeadlineIso, NEXT_ACTION_PLACEHOLDER } from "../workload/items";
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -44,7 +45,7 @@ export function getStore(): Store {
     store = createSupabaseStore(url, key);
   } else {
     const csv = readFileSync(join(process.cwd(), "data/seed/work_register_2026-12-26.csv"), "utf8");
-    store = createMemoryStore(seedRows(csv));
+    store = createMemoryStore({ ...seedRows(csv), portfolio_items: portfolioSeed() });
   }
   globalThis.__aminaStore = store;
   return store;

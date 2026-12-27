@@ -92,3 +92,27 @@ describe("review", () => {
     expect(r.prompts.join(" ")).toMatch(/three priorities/);
   });
 });
+
+import { publishBlockers, unverifiedMentions, validatePortfolio } from "../src/lib/portfolio/rules";
+import { portfolioSeed } from "../src/lib/portfolio/seed";
+
+describe("portfolio publish gate", () => {
+  const base = { kind: "award", title: "x", summary: "", evidence_url: "", evidence_note: "", keywords: "", verification: "user_stated", visibility: "draft" };
+  it("blocks publishing unverified or unproven items", () => {
+    expect(validatePortfolio({ ...base })).toEqual([]);
+    expect(validatePortfolio({ ...base, visibility: "published" }).length).toBe(2);
+    expect(publishBlockers({ verification: "verified", evidence_url: "", evidence_note: "" })).toHaveLength(1);
+    expect(publishBlockers({ verification: "verified", evidence_url: "http://x", evidence_note: "" })[0]).toMatch(/https/);
+    expect(validatePortfolio({ ...base, verification: "verified", evidence_url: "https://proof.example/a", visibility: "published" })).toEqual([]);
+  });
+  it("seeds every stated claim as unpublished and unverified", () => {
+    const seed = portfolioSeed();
+    expect(seed).toHaveLength(6);
+    expect(seed.every((r) => r.verification === "user_stated" && r.visibility === "draft")).toBe(true);
+  });
+  it("flags copy that mentions unverified claims", () => {
+    const seed = portfolioSeed();
+    expect(unverifiedMentions("Proud FAO AMR project winner!", seed)).toEqual(["FAO AMR Project Competition 2025 winner"]);
+    expect(unverifiedMentions("Enterprise AI agents for operations", seed)).toEqual([]);
+  });
+});
