@@ -25,6 +25,9 @@ export default function Home() {
         ({needsVerification(items).length} to verify, {missingNextAction(items).length} without a next action).
         Times in {FOUNDER_TZ}.
       </p>
+      {items.length === 0 && (
+        <p className="empty">No work items yet. Add your first item to the Master Work Register to see deadlines here.</p>
+      )}
       {(Object.keys(LABELS) as Bucket[]).map((b) =>
         groups[b].length === 0 ? null : (
           <section key={b}>
