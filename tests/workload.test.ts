@@ -116,3 +116,24 @@ describe("portfolio publish gate", () => {
     expect(unverifiedMentions("Enterprise AI agents for operations", seed)).toEqual([]);
   });
 });
+
+import { draftBlockers, validateOpportunity } from "../src/lib/growth/rules";
+
+describe("growth rules", () => {
+  const opp = { name: "n", org: "", kind: "client_lead", market: "UAE", stage: "contacted", source_url: "", value_note: "", next_action: "follow up", next_action_date: "", evidence_note: "" };
+  it("opportunities: next action for open, evidence for won", () => {
+    expect(validateOpportunity(opp)).toEqual([]);
+    expect(validateOpportunity({ ...opp, next_action: "" })).toHaveLength(1);
+    expect(validateOpportunity({ ...opp, stage: "won", next_action: "" })[0]).toMatch(/evidence/);
+    expect(validateOpportunity({ ...opp, source_url: "http://x" })).toHaveLength(1);
+  });
+  it("drafts: unverified claims block approval, posted needs a link", () => {
+    const d = { channel: "linkedin", title: "t", body: "We are NICAT Cohort 7 builders", state: "draft", planned_date: "", post_url: "" };
+    const pf = portfolioSeed();
+    expect(draftBlockers(d, pf)).toEqual([]);
+    expect(draftBlockers({ ...d, state: "approved" }, pf)[0]).toMatch(/unverified/);
+    expect(draftBlockers({ ...d, body: "Enterprise AI agents", state: "posted" }, pf)[0]).toMatch(/link/);
+    const verified = pf.map((r) => ({ ...r, verification: "verified" }));
+    expect(draftBlockers({ ...d, state: "approved" }, verified)).toEqual([]);
+  });
+});

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getStore } from "@/lib/store";
 import { audit } from "@/lib/workload/data";
 import { dateToDeadlineIso, NEXT_ACTION_PLACEHOLDER, validateItemInput, type ItemInput } from "@/lib/workload/items";
+import { draftBlockers, validateOpportunity } from "@/lib/growth/rules";
 import { weekStart } from "@/lib/workload/review";
 import { validatePortfolio, type PortfolioInput } from "@/lib/portfolio/rules";
 
@@ -141,4 +142,43 @@ export async function unpublishPortfolioItem(f: FormData) {
   await audit("portfolio_item", id, "unpublish", before, after);
   revalidatePath("/portfolio");
   back("/portfolio");
+}
+
+// ---- Growth: opportunities and content drafts ------------------------------
+export async function saveOpportunity(f: FormData) {
+  const id = s(f, "id");
+  const input = {
+    name: s(f, "name"), org: s(f, "org"), kind: s(f, "kind"), market: s(f, "market"), stage: s(f, "stage"),
+    source_url: s(f, "source_url"), value_note: s(f, "value_note").slice(0, 500), next_action: s(f, "next_action"),
+    next_action_date: s(f, "next_action_date"), evidence_note: s(f, "evidence_note").slice(0, 1000),
+  };
+  const path = id ? `/opportunities/${id}` : "/opportunities/new";
+  const errors = validateOpportunity(input);
+  if (errors.length) back(path, errors.join(" "));
+  const row = Object.fromEntries(Object.entries(input).map(([k, v]) => [k, v || null]));
+  const store = getStore();
+  const before = id ? await store.get("opportunities", id) : null;
+  const saved = id ? await store.update("opportunities", id, row) : await store.insert("opportunities", row);
+  await audit("opportunity", saved.id, id ? "update" : "create", before, saved);
+  revalidatePath("/opportunities");
+  back("/opportunities");
+}
+
+export async function saveDraft(f: FormData) {
+  const id = s(f, "id");
+  const input = {
+    channel: s(f, "channel"), title: s(f, "title"), body: s(f, "body").slice(0, 10000), state: s(f, "state"),
+    planned_date: s(f, "planned_date"), post_url: s(f, "post_url"),
+  };
+  const path = id ? `/content/${id}` : "/content/new";
+  const store = getStore();
+  const portfolio = (await store.list("portfolio_items", { limit: 100 })).rows;
+  const errors = draftBlockers(input, portfolio);
+  if (errors.length) back(path, errors.join(" "));
+  const row = Object.fromEntries(Object.entries(input).map(([k, v]) => [k, v || null]));
+  const before = id ? await store.get("content_drafts", id) : null;
+  const saved = id ? await store.update("content_drafts", id, row) : await store.insert("content_drafts", row);
+  await audit("content_draft", saved.id, id ? "update" : "create", before, saved);
+  revalidatePath("/content");
+  back("/content");
 }

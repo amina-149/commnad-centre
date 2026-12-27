@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 const NAV = [
   ["/register", "Work Register"], ["/top3", "Weekly Top 3"], ["/deadlines", "Deadlines"],
-  ["/ideas", "Ideas Inbox"], ["/review", "Sunday Review"], ["/portfolio", "Portfolio"],
+  ["/ideas", "Ideas Inbox"], ["/review", "Sunday Review"], ["/portfolio", "Portfolio"], ["/opportunities", "Pipeline"], ["/content", "Content"],
 ] as const;
 
 export default function OsLayout({ children }: { children: React.ReactNode }) {
